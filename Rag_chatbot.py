@@ -202,14 +202,8 @@ with st.sidebar:
     st.markdown("---")
     st.markdown("## ⚙️ Configuration")
     
-    # API Key section
-    st.markdown("### 🔑 API Key")
-    api_key_input = st.text_input(
-        "Groq API Key",
-        type="password",
-        placeholder="gsk_...",
-        help="Get your API key from https://console.groq.com/keys"
-    )
+    # API Key section (REMOVED - now using main key from environment)
+    # api_key_input = st.text_input(...)
 
     st.markdown("### 🧠 Model Selection")
     selected_model = st.selectbox(
@@ -248,12 +242,12 @@ with st.sidebar:
     st.markdown("### 📊 Index Stats")
     stats_placeholder = st.empty()
 
-# Accept key from input or .env
-api_key = api_key_input or os.getenv("GROQ_API_KEY")
+# Accept key from .env or venv environment
+api_key = os.getenv("GROQ_API_KEY")
 
 if not api_key:
-    st.warning("⚠️ Please enter your Groq API Key in the sidebar or set GROQ_API_KEY in .env")
-    st.info("💡 **Tip:** Get your free API key at [console.groq.com](https://console.groq.com/keys)")
+    st.error("❌ Configuration Error: `GROQ_API_KEY` is not set in the environment.")
+    st.info("💡 **Tip:** Ensure you have activated the virtual environment or configured your `.env` file correctly.")
     st.stop()
 
 # ── Model Initialization (cached) ─────────────────────────────────────────────
@@ -293,10 +287,10 @@ with st.spinner("🚀 Loading AI models..."):
 st.markdown("### 📄 Upload Documents")
 
 uploaded_files = st.file_uploader(
-    "Drop your PDF files here",
-    type="pdf",
+    "Drop your PDF, Word, or Excel files here",
+    type=["pdf", "docx", "xlsx", "xls"],
     accept_multiple_files=True,
-    help="Upload one or more PDF files to query"
+    help="Upload PDF, Word (.docx), or Excel (.xlsx, .xls) files to query"
 )
 
 if not uploaded_files:
@@ -343,7 +337,8 @@ if "doc_cache_key" not in st.session_state or st.session_state.doc_cache_key != 
             
             # Create a temp file
             try:
-                with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
+                ext = os.path.splitext(pdf.name)[1].lower()
+                with tempfile.NamedTemporaryFile(delete=False, suffix=ext) as tmp:
                     tmp.write(pdf.getvalue())
                     tmp.flush()  # Ensure data is written
                     tmp_path = tmp.name
@@ -412,7 +407,7 @@ if "doc_cache_key" not in st.session_state or st.session_state.doc_cache_key != 
                         pass
 
                 # Strategy 5: OCR (Last Resort) - ONLY if enabled
-                if not docs and enable_ocr:
+                if not docs and ext == ".pdf" and enable_ocr:
                     st.info(f"👀 No text found in {pdf.name}. Attempting OCR (this will take a while)...")
                     try:
                         import pytesseract
@@ -479,11 +474,37 @@ if "doc_cache_key" not in st.session_state or st.session_state.doc_cache_key != 
                         else:
                             st.warning(f"OCR failed: {e}")
                 
+                # Handling Word and Excel fallback if not docs
                 if not docs:
-                    if not enable_ocr:
+                    if ext == ".docx":
+                        try:
+                            from langchain_community.document_loaders import Docx2txtLoader
+                            loader = Docx2txtLoader(tmp_path)
+                            docs = loader.load()
+                            if docs:
+                                extraction_method = "Docx2txt"
+                        except Exception as e:
+                            st.error(f"Failed to process Word file: {e}")
+                    elif ext in [".xlsx", ".xls"]:
+                        try:
+                            import pandas as pd
+                            from langchain_core.documents import Document
+                            # Load all sheets
+                            excel_data = pd.read_excel(tmp_path, sheet_name=None)
+                            for sheet_name, df in excel_data.items():
+                                text = df.to_string(index=False)
+                                if text.strip():
+                                    docs.append(Document(page_content=f"Sheet: {sheet_name}\n{text}", metadata={"sheet": sheet_name}))
+                            if docs:
+                                extraction_method = "Pandas"
+                        except Exception as e:
+                            st.error(f"Failed to process Excel file: {e}")
+
+                if not docs:
+                    if ext == ".pdf" and not enable_ocr:
                         st.error(f"⚠️ Could not extract text from **{pdf.name}**. If this is a scanned document, please check **'Enable OCR'** in the sidebar and try again.")
                     else:
-                        st.warning(f"⚠️ Could not extract text from **{pdf.name}** even with OCR. The file might be corrupted or empty.")
+                        st.warning(f"⚠️ Could not extract text from **{pdf.name}**. The file might be corrupted, empty, or unsupported.")
                 else:
                     st.toast(f"✅ Loaded {pdf.name} using {extraction_method}")
                 

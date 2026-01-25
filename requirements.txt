@@ -16,4 +16,7 @@ pytesseract
 pdf2image
 pdfplumber
 pymupdf
+python-docx
+pandas
+openpyxl
 watchdog

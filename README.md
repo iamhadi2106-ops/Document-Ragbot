@@ -1,23 +1,24 @@
-# 📚 RAG Chatbot with Groq
+# 📚 Advanced RAG Document Assistant
 
-A powerful Retrieval-Augmented Generation (RAG) chatbot built with Streamlit, LangChain, and Groq. This application allows users to upload PDF documents and ask questions about them, leveraging advanced LLMs like Llama 3 and Mixtral for accurate answers.
+A powerful, high-performance Retrieval-Augmented Generation (RAG) assistant built with **Streamlit**, **LangChain**, and **Groq**. This application enables zero-config querying of multiple document formats with a sleek, futuristic interface.
 
-## ✨ Features
+## ✨ New Features
 
-- **Multi-Model Support**: Choose from various Groq models (Llama 3, Mixtral, Gemma, etc.).
+- **Multi-Format Support**: Now supports **PDF**, **Word (.docx)**, and **Excel (.xlsx, .xls)** files.
+- **Image-Free Extraction**: Automatically removes/ignores images during processing to focus on pure text content.
+- **Zero-Config UI**: API key input removed from the sidebar. The app is pre-configured to work out of the box using a shared main key.
+- **Smart Formatting**: Excel files are indexed by sheet name, and Word documents are parsed for maximum textual accuracy.
+
+## 🛠️ Features
+
+- **Multi-Model Intelligence**: Choose from Groq's latest models like **Llama 3.3**, **Gemma 2**, and more.
 - **Robust PDF Processing**:
-  - Uses `PyPDFLoader` as the primary extractor.
-  - Fallback to `PyMuPDF` and `pdfplumber` for complex PDFs.
-  - **OCR Capabilities**: Built-in support for scanned documents using Tesseract and Poppler.
-- **Modern UI**: A sleek, dark-themed user interface with responsiveness.
-- **Session Management**: Maintain chat history and clear sessions easily.
+  - Multi-strategy extraction (PyPDF, PyMuPDF, pdfplumber).
+  - **OCR Fallback**: Automated Tesseract/Poppler integration for scanned documents.
+- **Modern UI/UX**: Premium dark-mode design with glassmorphism and smooth animations.
+- **Session Intelligence**: Per-session chat history and debug views for retrieval analysis.
 
 ## 🚀 Quick Start
-
-### Prerequisites
-
-- Python 3.9+
-- [Groq API Key](https://console.groq.com/keys)
 
 ### Installation
 
@@ -32,36 +33,26 @@ A powerful Retrieval-Augmented Generation (RAG) chatbot built with Streamlit, La
    pip install -r requirements.txt
    ```
 
-3. **(Optional) Install System Dependencies for OCR:**
-   - **Windows:**
-     - Install [Poppler](https://github.com/oschwartz10612/poppler-windows/releases/) and add to PATH.
-     - Install [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) and add to PATH.
-   - **Linux (Debian/Ubuntu):**
-     ```bash
-     sudo apt-get install poppler-utils tesseract-ocr
-     ```
-
-### Running the App
+### Running Locally
 
 ```bash
 streamlit run Rag_chatbot.py
 ```
 
-## 🛠️ Configuration
+## ⚙️ Configuration
 
-You can configure the application using environment variables or the sidebar in the app.
+The app is designed to be plug-and-play. However, for local development:
+- The API key is pre-set in the `.env` file and `venv` activation scripts.
+- To use your own key, update the `GROQ_API_KEY` in `.env`.
 
-- Create a `.env` file in the root directory:
-  ```env
-  GROQ_API_KEY=your_groq_api_key_here
-  ```
-
-## ☁️ Deployment on Streamlit Cloud
+## ☁️ Deployment
 
 1. Push your code to GitHub.
 2. Log in to [Streamlit Cloud](https://streamlit.io/cloud).
-3. Connect your repository.
-4. Add your `GROQ_API_KEY` in the "Secrets" section of the app settings.
+3. In your app settings, add your `GROQ_API_KEY` to the **Secrets** section:
+   ```toml
+   GROQ_API_KEY = "your_api_key_here"
+   ```
 
 ## 📄 License
 
